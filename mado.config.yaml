@@ -1,0 +1,106 @@
+# MADO-MCP Configuration
+# Place this file in your project root
+
+project:
+  name: "MADO-MCP"
+  description: "Multi-Agent Development Orchestrator - MCP-based agent coordination system"
+  root: "."
+
+  structure:
+    source_dirs: ["packages/server/src"]
+    docs_dirs: ["DOCS", "README.md", "CLAUDE.md"]
+    test_dirs: ["packages/server/tests"]
+    config_files: ["package.json", "tsconfig.json"]
+
+  technologies:
+    - typescript
+    - nodejs
+    - mcp
+    - sqlite
+
+  commands:
+    test: "npm test"
+    build: "npm run build"
+    dev: "npm run dev --workspace=packages/server"
+
+# Agent definitions
+agents:
+  architect:
+    role: "architect"
+    description: "Plans features, creates tasks, makes design decisions"
+    capabilities:
+      - planning
+      - design
+      - architecture
+      - task_creation
+    polling_interval: 180  # seconds
+
+  builder:
+    role: "builder"
+    description: "Implements features, writes code, fixes bugs"
+    capabilities:
+      - coding
+      - implementation
+      - debugging
+    polling_interval: 300
+
+# Task types and their rules
+task_types:
+  audit:
+    description: "Analyze codebase and find gaps"
+    allowed_agents: ["architect"]
+    creates_tasks: true
+
+  feature:
+    description: "Implement new feature"
+    allowed_agents: ["builder"]
+    requires_tests: true
+
+  bugfix:
+    description: "Fix a bug"
+    allowed_agents: ["builder"]
+    priority: "high"
+
+  test:
+    description: "Write or run tests"
+    allowed_agents: ["builder"]
+
+  documentation:
+    description: "Write or update docs"
+    allowed_agents: ["builder"]
+
+# Git strategy for conflict prevention
+git:
+  enabled: true
+  strategy: "branch-per-agent"
+  branch_prefix:
+    architect: "arch/"
+    builder: "build/"
+    validator: "test/"
+    scribe: "docs/"
+
+  protected_branches:
+    - main
+    - master
+    - develop
+
+  base_branch: "main"
+
+# File lock settings
+file_locks:
+  enabled: true
+  max_lock_duration: 1800  # 30 minutes
+  auto_release_on_complete: true
+
+  conflict_groups:
+    - ["package.json", "package-lock.json"]
+
+# Current mission
+mission:
+  title: "Build MADO-MCP Core"
+  description: "Implement the core MCP server with task orchestration, file locking, and agent coordination"
+  goals:
+    - "Complete Phase 1: Core MCP server implementation"
+    - "Test with 2 agents working concurrently"
+    - "Validate wait-loop pattern works correctly"
+    - "Ensure file locking prevents conflicts"
